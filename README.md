@@ -85,7 +85,7 @@ index=* source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 - All three attacks were detected using log sources already enabled by default (Security log + Sysmon) — no additional agents beyond the Universal Forwarder were needed.
 - The brute-force detection relies on a source-IP threshold rather than a known username, since a real attacker won't reuse the victim account's name — this generalizes to any targeted account.
 - The persistence detection (4732 on Administrators) has effectively zero false-positive tolerance needed in a small environment; in a larger org this would need an allowlist for legitimate admin onboarding.
-- The PowerShell detection is broad by design (DownloadString/IEX/Invoke-Expression/WebClient) and would need tuning against real admin scripting noise before production use — documented here as a known trade-off, not an oversight.
+- The PowerShell detection is broad by design and needs production tuning against legitimate admin activity — see tuning note above for specifics.
 - Recommendation: disable or tightly restrict RDP from untrusted networks, enforce account lockout after repeated failures, and alert on any Sysmon EventID 1 command line containing common fileless-execution keywords.
   
 ## Tools Used
