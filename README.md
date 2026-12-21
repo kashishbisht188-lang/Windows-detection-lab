@@ -14,7 +14,7 @@ This is a companion project to my [home SOC lab](#) (Kali/Splunk vs Metasploitab
 
 ![Windows IP config](screenshots/01-windows-ipconfig.png)
 ![Kali IP config](screenshots/02-kali-ip.png)
-![Windows logs + Sysmon arriving in Splunk](screenshots/04-splunk-receiving-logs.png)
+![Windows logs + Sysmon arriving in Splunk](screenshots/03-splunk-receiving-logs.png)
 
 ## Attacks Simulated
 
@@ -34,7 +34,7 @@ index=* sourcetype=WinEventLog:Security EventCode=4625
 | where failures >= 5
 ```
 
-![Brute force detection](screenshots/06-attack1-bruteforce-detection.png)
+![Brute force detection](screenshots/04-attack1-bruteforce-detection.png)
 
 **Note:** Hydra's RDP module failed to complete the handshake against this Windows 11 build regardless of settings (NLA on or off). NetExec (`nxc`) handled it cleanly — worth knowing that not every tool plays well with a modern RDP stack, and a failed tool isn't the same as a hardened target.
 
@@ -53,7 +53,7 @@ index=* sourcetype=WinEventLog:Security EventCode=4732 Group_Name=Administrators
 | table _time Account_Name Group_Name
 ```
 
-![Admin group addition detection](screenshots/07-attack2-admin-added-detection.png)
+![Admin group addition detection](screenshots/05-attack2-admin-added-detection.png)
 
 ### 3. PowerShell Download Cradle
 Simulated a fileless malware delivery pattern — PowerShell pulling and executing a remote script directly in memory:
@@ -70,7 +70,7 @@ index=* source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 | table _time CommandLine ParentImage
 ```
 
-![PowerShell download cradle detection](screenshots/08-attack3-powershell-download-detection.png)
+![PowerShell download cradle detection](screenshots/06-attack3-powershell-download-detection.png)
 
 ## Tools Used
 Windows 11, Sysmon (SwiftOnSecurity config), Splunk Enterprise & Universal Forwarder, Kali Linux, NetExec, Hydra, Python http.server
