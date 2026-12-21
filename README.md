@@ -19,6 +19,8 @@ This is a companion project to my [home SOC lab](#) (Kali/Splunk vs Metasploitab
 ## Attacks Simulated
 
 ### 1. Password Brute Force (RDP)
+**MITRE ATT&CK:** T1110.001 (Brute Force: Password Guessing), T1021.001 (Remote Services: RDP)
+
 Simulated a credential-stuffing attack against RDP using a small password list, with the real password included as the final entry.
 
 ```
@@ -39,6 +41,8 @@ index=* sourcetype=WinEventLog:Security EventCode=4625
 **Note:** Hydra's RDP module failed to complete the handshake against this Windows 11 build regardless of settings (NLA on or off). NetExec (`nxc`) handled it cleanly — worth knowing that not every tool plays well with a modern RDP stack, and a failed tool isn't the same as a hardened target.
 
 ### 2. Malicious Local Admin Account (Persistence)
+**MITRE ATT&CK:** T1136.001 (Create Account: Local Account), T1098.007 (Account Manipulation: Additional Local or Domain Groups)
+
 Simulated an attacker who already has access creating a backdoor admin account for later re-entry:
 
 ```
@@ -56,6 +60,8 @@ index=* sourcetype=WinEventLog:Security EventCode=4732 Group_Name=Administrators
 ![Admin group addition detection](screenshots/05-attack2-admin-added-detection.png)
 
 ### 3. PowerShell Download Cradle
+**MITRE ATT&CK:** T1059.001 (Command and Scripting Interpreter: PowerShell), T1105 (Ingress Tool Transfer)
+
 Simulated a fileless malware delivery pattern — PowerShell pulling and executing a remote script directly in memory:
 
 ```
@@ -72,6 +78,16 @@ index=* source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 
 ![PowerShell download cradle detection](screenshots/06-attack3-powershell-download-detection.png)
 
+**Tuning note:** This detection is intentionally broad and will also fire on legitimate admin activity — e.g., scripts that use `Invoke-WebRequest` wrappers, update scripts pulling from internal package feeds, or DevOps tooling that uses `IEX` for remote config bootstrapping. In production, this needs an allowlist for known-good `ParentImage`/script-signing sources, or correlation with process reputation, before alerting on it directly.
+
+## Findings & Recommendations
+
+- All three attacks were detected using log sources already enabled by default (Security log + Sysmon) — no additional agents beyond the Universal Forwarder were needed.
+- The brute-force detection relies on a source-IP threshold rather than a known username, since a real attacker won't reuse the victim account's name — this generalizes to any targeted account.
+- The persistence detection (4732 on Administrators) has effectively zero false-positive tolerance needed in a small environment; in a larger org this would need an allowlist for legitimate admin onboarding.
+- The PowerShell detection is broad by design (DownloadString/IEX/Invoke-Expression/WebClient) and would need tuning against real admin scripting noise before production use — documented here as a known trade-off, not an oversight.
+- Recommendation: disable or tightly restrict RDP from untrusted networks, enforce account lockout after repeated failures, and alert on any Sysmon EventID 1 command line containing common fileless-execution keywords.
+  
 ## Tools Used
 Windows 11, Sysmon (SwiftOnSecurity config), Splunk Enterprise & Universal Forwarder, Kali Linux, NetExec, Hydra, Python http.server
 
