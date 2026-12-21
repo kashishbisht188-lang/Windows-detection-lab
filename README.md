@@ -2,7 +2,7 @@
 
 A small home lab built to simulate common attacker behavior on a Windows endpoint and detect it using Sysmon + Windows Event Logs forwarded to Splunk.
 
-This is a companion project to my [home SOC lab](#) (Kali/Splunk vs Metasploitable2) and [PCAP incident investigation](#) — built to show detection engineering specifically on a Windows host.
+This is a companion project to my [home SOC lab](https://github.com/kashishbisht188-lang/home-soc-lab) (Kali/Splunk vs Metasploitable2) and [PCAP incident investigation](https://github.com/kashishbisht188-lang/pcap-incident-investigation) — built to show detection engineering specifically on a Windows host.
 
 ## Architecture
 
