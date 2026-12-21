@@ -1,6 +1,5 @@
 # Windows-detection-lab
 
-
 A small home lab built to simulate common attacker behavior on a Windows endpoint and detect it using Sysmon + Windows Event Logs forwarded to Splunk.
 
 This is a companion project to my [home SOC lab](#) (Kali/Splunk vs Metasploitable2) and [PCAP incident investigation](#) — built to show detection engineering specifically on a Windows host.
@@ -21,8 +20,7 @@ This is a companion project to my [home SOC lab](#) (Kali/Splunk vs Metasploitab
 ### 1. Password Brute Force (RDP)
 **MITRE ATT&CK:** T1110.001 (Brute Force: Password Guessing), T1021.001 (Remote Services: RDP)
 
-Simulated a credential-stuffing attack against RDP using a small password list, with the real password included as the final entry.
-
+Simulated a password-guessing attack against RDP using a small password list, with the real password included as the final entry.
 ```
 nxc rdp 192.168.127.133 -u kashish -p /home/kashish/passlist.txt
 ```
@@ -82,7 +80,7 @@ index=* source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 
 ## Findings & Recommendations
 
-- All three attacks were detected using log sources already enabled by default (Security log + Sysmon) — no additional agents beyond the Universal Forwarder were needed.
+- All three attacks were detected using the Windows Security event log and Sysmon (installed and configured for this lab) — no additional detection agents were needed beyond the Universal Forwarder.
 - The brute-force detection relies on a source-IP threshold rather than a known username, since a real attacker won't reuse the victim account's name — this generalizes to any targeted account.
 - The persistence detection (4732 on Administrators) has effectively zero false-positive tolerance needed in a small environment; in a larger org this would need an allowlist for legitimate admin onboarding.
 - The PowerShell detection is broad by design and needs production tuning against legitimate admin activity — see tuning note above for specifics.
