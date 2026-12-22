@@ -48,12 +48,11 @@ net user backdoor P@ssw0rd123! /add
 net localgroup administrators backdoor /add
 ```
 
-**Detection** — any account added to the local Administrators group is rare and sensitive enough to alert on every time, no threshold needed:
+**Detection** — correlates account creation (4720) with the same account being added to the local Administrators group (4732) moments later, using the shared Security ID to link the two events. A single 4732 alone doesn't name the added account (Windows logs it only by SID in that event), so this confirms identity:
 
-```spl
-index=* sourcetype=WinEventLog:Security EventCode=4732 Group_Name=Administrators
-| table _time Account_Name Group_Name
-```
+index=* sourcetype=WinEventLog:Security (EventCode=4732 Group_Name=Administrators) OR EventCode=4720
+| table _time EventCode Account_Name Security_ID Group_Name
+| sort _time
 
 ![Admin group addition detection](screenshots/05-attack2-admin-added-detection.png)
 
