@@ -54,10 +54,9 @@ net user backdoor P@ssw0rd123! /add
 net localgroup administrators backdoor /add
 ```
 
-**Detection** — correlates account creation (4720) with the same account being added to the local Administrators group (4732) moments later, using the shared Security ID to link the two events. A single 4732 alone doesn't name the added account (Windows logs it only by SID in that event), so this confirms identity:
+**Detection** — lists account creation (4720) and additions to the local Administrators group (4732) in time order. Event 4732 identifies the added account only by SID, so I matched that SID to the 4720 event to confirm it was `backdoor`:
 
-```
-spl
+```spl
 index=* sourcetype=WinEventLog:Security (EventCode=4732 Group_Name=Administrators) OR EventCode=4720
 | table _time EventCode Account_Name Security_ID Group_Name
 | sort _time
@@ -84,7 +83,7 @@ index=* source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 
 ![PowerShell download cradle detection](screenshots/06-attack3-powershell-download-detection.png)
 
-**Tuning note:** This detection is intentionally broad and will also fire on legitimate admin activity — e.g., scripts that use `Invoke-WebRequest` wrappers, update scripts pulling from internal package feeds, or DevOps tooling that uses `IEX` for remote config bootstrapping. In production, this needs an allowlist for known-good `ParentImage`/script-signing sources, or correlation with process reputation, before alerting on it directly.
+**Tuning note:** This search is intentionally broad and will also fire on legitimate admin scripts that use `IEX` or `WebClient`. `*IEX*` also matches `iexplore.exe`. It misses `Invoke-WebRequest` used without `IEX`, and encoded commands (`-enc`). In production it needs an allowlist of known-good parent processes and scripts.
 
 ## Findings & Recommendations
 
