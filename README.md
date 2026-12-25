@@ -89,7 +89,7 @@ index=* source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 ## Findings & Recommendations
 
 - All three attacks were detected using the Windows Security event log and Sysmon (installed and configured for this lab) — no additional detection agents were needed beyond the Universal Forwarder.
-- The brute-force detection relies on a source-IP threshold rather than a known username, since a real attacker won't reuse the victim account's name — this generalizes to any targeted account.
+- The brute-force detection isn't tied to one username. It alerts when one source IP has repeated failures and also a successful logon in the same period.
 - The persistence detection (4732 on Administrators) has effectively zero false-positive tolerance needed in a small environment; in a larger org this would need an allowlist for legitimate admin onboarding.
 - The PowerShell detection is broad by design and needs production tuning against legitimate admin activity — see tuning note above for specifics.
 - Recommendation: disable or tightly restrict RDP from untrusted networks, enforce account lockout after repeated failures, and alert on any Sysmon EventID 1 command line containing common fileless-execution keywords.
@@ -98,4 +98,4 @@ index=* source="WinEventLog:Microsoft-Windows-Sysmon/Operational" EventCode=1
 Windows 11, Sysmon (SwiftOnSecurity config), Splunk Enterprise & Universal Forwarder, Kali Linux, NetExec, Hydra, Python http.server
 
 ## Key Takeaway
-Detection logic matters more than the exploitation tool. Two different brute-force tools hit the same target with very different results — the detection search didn't care which one worked, because it was written around the *effect* (failed logons from one source) rather than a specific attack signature.
+Detection logic matters more than the exploitation tool. The brute-force search looks for the effect, repeated failed logons plus a successful one from the same source, so it doesn't depend on which tool was used.
