@@ -25,13 +25,19 @@ Simulated a password-guessing attack against RDP using a small password list, wi
 nxc rdp 192.168.127.133 -u kashish -p /home/kashish/passlist.txt
 ```
 
-**Detection** — flags any source IP with 5+ failed logons (EventCode 4625) in a 5-minute window, without relying on a specific username, since a real attacker won't use yours:
+**Detection** — flags any source IP with 5+ failed logons (4625) in 5 minutes that also has a successful logon (4624) within 15 minutes of the start of that window. This suggests the password guessing worked, so it is a higher priority than failures alone.
 
 ```spl
 index=* sourcetype=WinEventLog:Security EventCode=4625
 | bin _time span=5m
-| stats count as failures by _time, Source_Network_Address
-| where failures >= 5
+| stats count as failures by _time Source_Network_Address
+| where failures>=5
+| rename _time as bucket_start, Source_Network_Address as ip
+| eval bucket_end=bucket_start+900
+| map search="search index=* sourcetype=WinEventLog:Security EventCode=4624 Source_Network_Address=\"$ip$\" earliest=$bucket_start$ latest=$bucket_end$ | stats count as successes | eval ip=\"$ip$\", bucket_start=$bucket_start$, failures=$failures$"
+| eval bucket_start=strftime(bucket_start,"%Y-%m-%d %H:%M:%S")
+| where successes>0
+| table bucket_start ip failures successes
 ```
 
 ![Brute force detection](screenshots/04-attack1-bruteforce-detection.png)
